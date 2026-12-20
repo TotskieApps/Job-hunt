@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job Hunt Kit</title>
+<meta name="claude:search" content="A personal job-hunting toolkit. Type a role and place, open searches on eight job and gig sites at once, keep a profile with copy buttons for application forms, and track saved links and application status. Final submitting is always done by the person. Similar to a job search dashboard or application tracker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f4ee;--card:#fff;--ink:#13233a;--mute:#5b6b7d;--line:#d5dccf;--acc:#0f766e;--accInk:#fff;--hi:#f4b400;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a14;--card:#16251d;--ink:#e8efe6;--mute:#9db0a3;--line:#2a3c31;--acc:#3fc6b6;--accInk:#06201c;--hi:#f4b400}}
+:root[data-theme="dark"]{--bg:#0f1a14;--card:#16251d;--ink:#e8efe6;--mute:#9db0a3;--line:#2a3c31;--acc:#3fc6b6;--accInk:#06201c;--hi:#f4b400}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+h1,h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+h2{font-size:20px;margin-bottom:4px}
+.sub{color:var(--mute);margin:6px 0 20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+p.hint{color:var(--mute);margin:0 0 12px;font-size:14px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 160px}
+button,.btn{font:600 15px "Source Sans 3",system-ui,sans-serif;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:6px;padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+button.p{background:var(--acc);color:var(--accInk)}
+.sites{display:grid;gap:8px;margin-top:14px}
+.site{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.site small{color:var(--mute)}
+.f{display:flex;gap:8px;align-items:end}.f>div{flex:1}.f button{margin-bottom:0}
+.item{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:6px}
+.item a{color:var(--acc);word-break:break-all}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--hi);width:0}
+.empty{color:var(--mute);padding:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chips button{border-radius:20px;padding:6px 12px;font-size:14px}.chips button.on{background:var(--acc);color:var(--accInk)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<h1>Job Hunt Kit</h1>
+<p class="sub">Search many sites in one click, copy your details into forms, track what you applied to. You press the final Submit yourself.</p>
+
+<section>
+<h2>1. Search</h2>
+<p class="hint">Type a role. Every search is for remote or work-from-home, part-time or gig jobs. Leave the country blank to search the whole world. If your browser blocks the tabs, allow pop-ups for this page or use the buttons one by one.</p>
+<div class="row">
+<div><label for="kw">Role or skill</label><input id="kw" value="python automation"></div>
+<div><label for="loc">Country (optional)</label><input id="loc" placeholder="blank = worldwide"></div>
+</div>
+<div id="chips" class="chips"></div>
+<div class="row" style="margin-top:12px"><div><label for="ft">Job type</label><select id="ft"><option value="">Part-time + gig</option><option value="p">Part-time only</option><option value="c">Gig / contract only</option></select></div><div><label for="fd">Posted</label><select id="fd"><option value="">Any time</option><option value="1">Last 24 hours</option><option value="7" selected>Last 7 days</option></select></div><div><label for="fe">Level</label><select id="fe"><option value="">Any</option><option value="1" selected>Entry-level</option></select></div></div>
+<div class="row" style="margin-top:12px"><button class="p" id="openAll">Open all searches</button><button id="copyAll">Copy all links</button></div>
+<div class="sites" id="sites"></div>
+</section>
+
+<section>
+<h2>2. My profile</h2>
+<p class="hint">Saved only in this browser. Tap Copy beside a field, then paste it into the application form.</p>
+<div id="profile"></div>
+</section>
+
+<section>
+<h2>3. My applications</h2>
+<div class="meter"><i id="bar"></i></div>
+<p class="hint" id="count"></p>
+<div class="f"><div><label for="jt">Job title</label><input id="jt"></div><div><label for="jl">Link</label><input id="jl" type="url" placeholder="https://"></div></div>
+<div style="margin-top:10px"><button class="p" id="add">Save job</button></div>
+<div id="list"></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var mem={};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return mem[k]||d}}
+var remote=null;
+function save(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}
+  if(remote){try{if(k==="jhk_profile")remote.pr.set(v);else remote.jr.set({list:v})}catch(e){}}}
+function toast(t){var el=$("toast");el.textContent=t;el.className="on";setTimeout(function(){el.className=""},1600)}
+function copy(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Copied")},fb)}else fb();
+  function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("Copied")}catch(e){toast("Copy failed")}a.remove()}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var SITES=[
+["OnlineJobs.ph","remote jobs for Filipinos",function(k){return"https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword="+k}],
+["Remote OK","remote only, worldwide",function(k){return"https://remoteok.com/remote-"+k.replace(/%20/g,"-")+"-jobs"}],
+["We Work Remotely","remote only, worldwide",function(k){return"https://weworkremotely.com/remote-jobs/search?term="+k}],
+["Remotive","remote only, worldwide",function(k){return"https://remotive.com/remote-jobs/search?search="+k}],
+["LinkedIn","remote, part-time or contract",function(k,l){return"https://www.linkedin.com/jobs/search/?keywords="+k+"&location="+(l||"Worldwide")+"&f_WT=2&f_JT=P%2CC"}],
+["Indeed","work from home",function(k,l){return"https://www.indeed.com/jobs?q="+k+"+work+from+home+part+time&l="+(l||"Remote")}],
+["Careerjet","remote jobs",function(k,l){return"https://www.careerjet.com/search/jobs?s="+k+"+remote&l="+l}],
+["JobStreet Philippines","remote and work from home",function(k){return"https://ph.jobstreet.com/"+k.replace(/%20/g,"-")+"-remote-jobs"}],
+["Google Jobs","remote and gig",function(k,l){return"https://www.google.com/search?q="+k+"+remote+part+time+"+l+"&ibp=htl;jobs"}]
+];
+function adj(u,n){
+  var t=$("ft").value,d=$("fd").value,e=$("fe").value;
+  if(n==="LinkedIn"){u=u.replace("&f_JT=P%2CC",t==="p"?"&f_JT=P":t==="c"?"&f_JT=C":"&f_JT=P%2CC");if(d)u+="&f_TPR="+(d==="1"?"r86400":"r604800");if(e)u+="&f_E=2";return u}
+  if(n==="Indeed"){if(t)u+="&jt="+(t==="p"?"parttime":"contract");if(d)u+="&fromage="+d;if(e)u+="&explvl=entry_level";return u}
+  if(n==="Google Jobs"){var w=[];if(e)w.push("entry+level");if(t==="c")w.push("contract");if(t==="p")w.push("part+time");if(w.length)u=u.replace("&ibp","+"+w.join("+")+"&ibp");if(d)u=u.replace("&ibp=htl;jobs","&ibp=htl;jobs&htichips=date_posted:"+(d==="1"?"today":"week"));return u}
+  return u;
+}
+function links(){var k=encodeURIComponent($("kw").value.trim()),l=encodeURIComponent($("loc").value.trim());return SITES.map(function(s){return{n:s[0],d:s[1],u:adj(s[2](k,l),s[0])}})}
+function renderSites(){
+  $("sites").innerHTML=links().map(function(s){return'<div class="site"><div>'+esc(s.n)+'<br><small>'+esc(s.d)+'</small></div><a class="btn" href="'+esc(s.u)+'" target="_blank" rel="noopener">Open</a></div>'}).join("");
+}
+var CATS=["Python automation","Telegram bot developer","Discord bot developer","API integration","Web scraping","Flask developer","Google Sheets automation","Data cleaning"];
+function renderChips(){$("chips").innerHTML=CATS.map(function(c){return'<button data-k="'+c+'"'+(c===$("kw").value?' class="on"':'')+'>'+c+'</button>'}).join("")}
+$("chips").onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute("data-k");if(c){$("kw").value=c;renderSites();renderChips()}};
+$("kw").oninput=function(){renderSites();renderChips()};$("loc").oninput=renderSites;$("ft").onchange=$("fd").onchange=$("fe").onchange=renderSites;renderSites();renderChips();
+$("openAll").onclick=function(){links().forEach(function(s){window.open(s.u,"_blank","noopener")});toast("Opening tabs")};
+$("copyAll").onclick=function(){copy(links().map(function(s){return s.n+": "+s.u}).join("\n"))};
+
+var FIELDS=[["name","Full name"],["email","Email"],["phone","Phone"],["address","Address"],["link","Portfolio or LinkedIn"],["rate","Expected rate"],["avail","Availability"],["skills","Skills","t"],["intro","Short intro for cover message","t"]];
+var prof=load("jhk_profile",{name:"Edison Paracuelles",address:"Palompon, Leyte, Philippines",avail:"Remote, part-time and gig work",skills:"Python, Flask, REST APIs and webhooks, Git, GitHub Actions, SQLite, Telegram and Discord bots, FFmpeg, task automation, JavaScript, Django, FastAPI, Supabase",intro:"I’m Edison Paracuelles, a self-taught developer in Palompon, Leyte. I build practical order tools, APIs, and automation pipelines for small businesses and creators. I speak Bisaya and English."});
+$("profile").innerHTML=FIELDS.map(function(f){
+  var inp=f[2]?'<textarea rows="3" id="p_'+f[0]+'"></textarea>':'<input id="p_'+f[0]+'">';
+  return'<label for="p_'+f[0]+'">'+f[1]+'</label><div class="f"><div>'+inp+'</div><button data-c="'+f[0]+'">Copy</button></div>';
+}).join("");
+FIELDS.forEach(function(f){var el=$("p_"+f[0]);el.value=prof[f[0]]||"";el.oninput=function(){prof[f[0]]=el.value;save("jhk_profile",prof)}});
+$("profile").onclick=function(e){var c=e.target.getAttribute&&e.target.getAttribute("data-c");if(c){var v=$("p_"+c).value;v?copy(v):toast("Field is empty")}};
+
+var jobs=load("jhk_jobs",[]);
+var ST=["Saved","Applied","Interview","Rejected"];
+function renderJobs(){
+  var n=jobs.length;
+  $("bar").style.width=Math.min(100,n/5*100)+"%";
+  $("count").textContent=n+" saved. Goal: at least 5.";
+  $("list").innerHTML=n?jobs.map(function(j,i){
+    return'<div class="item"><strong>'+esc(j.t)+'</strong>'+(j.u?'<a href="'+esc(j.u)+'" target="_blank" rel="noopener">'+esc(j.u)+'</a>':'')+
+    '<div class="row"><select data-s="'+i+'">'+ST.map(function(s){return'<option'+(s===j.s?' selected':'')+'>'+s+'</option>'}).join("")+'</select><button data-d="'+i+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">Nothing saved yet. Paste a job title and link above.</div>';
+}
+$("add").onclick=function(){
+  var t=$("jt").value.trim(),u=$("jl").value.trim();
+  if(!t&&!u){toast("Add a title or a link");return}
+  jobs.unshift({t:t||u,u:u,s:"Saved"});save("jhk_jobs",jobs);$("jt").value="";$("jl").value="";renderJobs();toast("Saved");
+};
+$("list").onclick=function(e){var d=e.target.getAttribute("data-d");if(d!==null){jobs.splice(+d,1);save("jhk_jobs",jobs);renderJobs()}};
+$("list").onchange=function(e){var s=e.target.getAttribute("data-s");if(s!==null){jobs[+s].s=e.target.value;save("jhk_jobs",jobs)}};
+renderJobs();
+(async function(){
+  try{
+    if(typeof claude==="undefined")return;
+    var user=await claude.use("user"),db=await claude.use("db");
+    if(!user||!db)return;
+    var id=await user.id();
+    var pr=db.doc("data/users/"+id+"/profile"),jr=db.doc("data/users/"+id+"/jobs");
+    var ps=await pr.get(),js=await jr.get();
+    if(!ps.exists&&!js.exists&&((ps.metadata&&ps.metadata.fromCache)||(js.metadata&&js.metadata.fromCache)))return;
+    if(ps.exists){prof=Object.assign({},ps.data());FIELDS.forEach(function(f){$("p_"+f[0]).value=prof[f[0]]||""})}
+    if(js.exists){jobs=(js.data().list||[]).slice();renderJobs()}
+    remote={pr:pr,jr:jr};
+    if(!ps.exists)pr.set(prof);
+    if(!js.exists&&jobs.length)jr.set({list:jobs});
+    toast("Synced to your account");
+  }catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
